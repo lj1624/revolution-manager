@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Revolution Manager 2027</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --accent-2: #38bdf8;
+      --warn: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .app { max-width: 1180px; margin: 0 auto; padding: 14px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; }
+    .brand span { color: var(--accent); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; }
+    .badge { background: var(--panel-2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    nav button {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    nav button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card h3 { margin: 0 0 10px; font-size: 1rem; color: var(--accent-2); }
+    .hidden { display: none !important; }
+    input, select, button.action {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.9rem;
+    }
+    button.action { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .p-high { background: rgba(16,185,129,0.2); color: #34d399; }
+    .p-mid { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .pitch {
+      position: relative; height: 320px; border-radius: 10px; border: 2px solid #14532d;
+      background: linear-gradient(180deg, #065f46 0%, #047857 50%, #065f46 100%); overflow: hidden;
+    }
+    .slot {
+      position: absolute; transform: translate(-50%, -50%); background: #0f172a; border: 2px solid #f8fafc;
+      color: #f8fafc; border-radius: 999px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .scoreboard {
+      display: flex; justify-content: space-between; align-items: center; background: var(--panel-2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; font-weight: 800;
+    }
+    .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; font-size: 0.8rem; }
+    .meter { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .log {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; height: 220px; overflow-y: auto; font-size: 0.88rem; line-height: 1.5;
+    }
+    .log-item { margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px dashed #1e293b; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="brand">Revolution <span>Manager 2027</span></div>
+      <div style="font-size:0.78rem; color:var(--muted);">PWA • Base fictícia • Suporta importação externa (.json)</div>
+    </div>
+    <div class="badges">
+      <span class="badge">Clube: Rio Norte FC</span>
+      <span class="badge" id="morale-badge">Moral: 74</span>
+      <span class="badge" id="fatigue-badge">Fadiga: 0%</span>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" data-tab="dashboard">Temporada 2027</button>
+    <button data-tab="scout">Scout</button>
+    <button data-tab="tactics">Plano de Jogo</button>
+    <button data-tab="match">Dia de Jogo</button>
+    <button data-tab="database">Base (.JSON)</button>
+  </nav>
+
+  <section id="tab-dashboard" class="grid">
+    <div class="card">
+      <h3>Calendário 2027</h3>
+      <ul style="margin:0; padding-left:18px; line-height:1.7; font-size:0.9rem;">
+        <li><strong>Brasileirão Série A:</strong> 20 clubes, 38 rodadas</li>
+        <li><strong>Copa do Brasil:</strong> 1º–12º (2026) nas oitavas; 13º–20º na repescagem</li>
+        <li><strong>Libertadores:</strong> 8 brasileiros + Boca, River, Racing, Peñarol, Olimpia, LDU, Colo-Colo, Atlético Nacional</li>
+        <li><strong>Sul-Americana:</strong> 4 brasileiros + Independiente, Bolívar, Libertad, Universidad de Chile</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Motor Orgânico & Intangíveis</h3>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">
+        Sem tabela fixa de vantagem. O jogo acumula <strong>pressão</strong>, <strong>desgaste físico</strong>,
+        <strong>entrosamento</strong> e <strong>imponderáveis</strong> (desvios, erros forçados e lampejos) a partir dos percentis por posição.
+      </p>
+      <div class="row">
+        <span class="pill p-high">Entrosamento: 81</span>
+        <span class="pill p-mid">Caldeirão: +6%</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-scout" class="card hidden">
+    <h3>Scout por Posição</h3>
+    <div class="row">
+      <input type="text" id="scout-search" placeholder="Buscar jogador ou clube..." style="flex:1; min-width:180px;" />
+      <select id="scout-pos">
+        <option value="">Todas</option>
+        <option value="GOL">GOL</option><option value="ZAG">ZAG</option><option value="LAT">LAT</option>
+        <option value="VOL">VOL</option><option value="MEI">MEI</option><option value="ATA">ATA</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Jogador</th><th>Pos</th><th>Clube</th><th>Nota/Pos</th><th>Métrica (p/ 90)</th><th>Valor (TM)</th></tr></thead>
+        <tbody id="scout-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-tactics" class="grid hidden">
+    <div class="card">
+      <h3>Fluidez & Intenção</h3>
+      <div class="row">
+        <label style="width:100%; font-size:0.85rem;">Intensidade / Pressão (afeta fadiga)</label>
+        <input type="range" id="tac-intensity" min="1" max="10" value="6" style="width:100%;" />
+      </div>
+      <div class="row">
+        <label style="width:100%; font-size:0.85rem;">Amplitude / Circulação</label>
+        <select id="tac-width" style="width:100%;">
+          <option value="compacto">Bloco compacto (meio curto)</option>
+          <option value="misto" selected>Fluido (alterna corredores)</option>
+          <option value="aberto">Amplitude máxima (laterais altos)</option>
+        </select>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted);">Clique nos atletas no campo para alternar a faixa de atuação.</p>
+    </div>
+    <div class="card">
+      <h3>Mapa Livre de Campo</h3>
+      <div class="pitch" id="pitch"></div>
+    </div>
+  </section>
+
+  <section id="tab-match" class="card hidden">
+    <h3>Dia de Jogo — Simulação Orgânica</h3>
+    <div class="scoreboard">
+      <span>Rio Norte FC</span>
+      <span id="score">0 x 0</span>
+      <span>Parque Verde</span>
+    </div>
+    <div class="meters">
+      <div class="meter">Pressão Casa: <strong id="m-press">50%</strong></div>
+      <div class="meter">Moral: <strong id="m-morale">74</strong></div>
+      <div class="meter">Desgaste: <strong id="m-fatigue">0%</strong></div>
+    </div>
+    <div class="row">
+      <span class="badge" id="clock">0'</span>
+      <button class="action primary" id="btn-start">Iniciar</button>
+      <button class="action" id="btn-pause">Pausar</button>
+      <button class="action" id="btn-reset">Reiniciar</button>
+      <select id="match-speed">
+        <option value="650">1x</option>
+        <option value="300" selected>2x</option>
+        <option value="110">4x</option>
+      </select>
+    </div>
+    <div class="log" id="match-log"><div style="color:var(--muted);">Aguardando apito inicial...</div></div>
+  </section>
+
+  <section id="tab-database" class="card hidden">
+    <h3>Base Externa (.JSON)</h3>
+    <p style="font-size:0.88rem; color:var(--muted);">Importe arquivos gerados fora do app (ex.: atualização a cada 15 dias) sem alterar o motor.</p>
+    <div class="row">
+      <input type="file" id="import-json" accept=".json" />
+      <button class="action" id="btn-export">Baixar modelo .json</button>
+    </div>
+    <div id="db-status" style="font-size:0.84rem; color:var(--accent);"></div>
+  </section>
+</div>
+
+<script>
+  let players = [
+    { name: "Rafael Moura", pos: "GOL", club: "Rio Norte FC", score: 81, metric: "78% defesas | +0.34 xG evit.", value: "R$ 18M" },
+    { name: "Lucas Mendes", pos: "ZAG", club: "Rio Norte FC", score: 84, metric: "71% duelos aéreos | 4.8 cortes", value: "R$ 22M" },
+    { name: "Caio Duarte", pos: "LAT", club: "Rio Norte FC", score: 86, metric: "3.1 desarmes | 2.4 cruz. certos", value: "R$ 14M" },
+    { name: "Thiago Rocha", pos: "VOL", club: "Rio Norte FC", score: 91, metric: "4.6 desarmes | 91% passe", value: "R$ 16M" },
+    { name: "Matheus Dias", pos: "MEI", club: "Parque Verde", score: 89, metric: "3.2 passes-chave | 0.41 xA", value: "R$ 48M" },
+    { name: "Gabriel Teles", pos: "ATA", club: "Rio Norte FC", score: 82, metric: "0.58 xG | 2.9 finalizações", value: "R$ 30M" }
+  ];
+
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    });
+  });
+
+  function renderScout() {
+    const q = document.getElementById('scout-search').value.toLowerCase();
+    const pos = document.getElementById('scout-pos').value;
+    const body = document.getElementById('scout-body');
+    body.innerHTML = '';
+    players.filter(p => (!pos || p.pos === pos) && (p.name.toLowerCase().includes(q) || p.club.toLowerCase().includes(q)))
+      .forEach(p => {
+        const cls = p.score >= 85 ? 'p-high' : 'p-mid';
+        body.innerHTML += `<tr><td><strong>${p.name}</strong></td><td>${p.pos}</td><td>${p.club}</td><td><span class="pill ${cls}">${p.score}</span></td><td style="color:var(--muted)">${p.metric}</td><td>${p.value}</td></tr>`;
+      });
+  }
+  document.getElementById('scout-search').addEventListener('input', renderScout);
+  document.getElementById('scout-pos').addEventListener('change', renderScout);
+  renderScout();
+
+  const lineup = [
+    { label: "GOL • Rafael", x: 50, y: 88, shift: 0 }, { label: "ZAG • Lucas", x: 35, y: 73, shift: 0 },
+    { label: "ZAG • Vitor", x: 65, y: 73, shift: 0 }, { label: "LAT • Caio", x: 16, y: 65, shift: 0 },
+    { label: "LAT • André", x: 84, y: 65, shift: 0 }, { label: "VOL • Thiago", x: 50, y: 54, shift: 0 },
+    { label: "MEI • Bruno", x: 32, y: 40, shift: 0 }, { label: "MEI • Enzo", x: 68, y: 40, shift: 0 },
+    { label: "ATA • Gabriel", x: 50, y: 20, shift: 0 }
+  ];
+  function renderPitch() {
+    const pitch = document.getElementById('pitch'); pitch.innerHTML = '';
+    lineup.forEach(p => {
+      const el = document.createElement('button');
+      el.className = 'slot';
+      el.style.left = p.x + '%';
+      el.style.top = Math.max(12, Math.min(90, p.y - p.shift * 8)) + '%';
+      el.textContent = p.label + (p.shift > 0 ? ' ↑' : p.shift < 0 ? ' ↓' : '');
+      el.onclick = () => { p.shift = p.shift === 0 ? 1 : p.shift === 1 ? -1 : 0; renderPitch(); };
+      pitch.appendChild(el);
+    });
+  }
+  renderPitch();
+
+  let minute = 0, hGoals = 0, aGoals = 0, morale = 74, fatigue = 0, pressure = 50, timer = null;
+  function logEvent(text, color) {
+    const log = document.getElementById('match-log');
+    if (minute === 1) log.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'log-item';
+    div.innerHTML = `<strong style="color:${color || 'var(--accent-2)'}">${minute}'</strong> ${text}`;
+    log.prepend(div);
+  }
+  function stepMatch() {
+    minute++;
+    const intensity = Number(document.getElementById('tac-intensity').value);
+    fatigue = Math.min(100, fatigue + intensity * 0.14);
+    const staminaFactor = 1 - (fatigue / 220);
+    const moraleFactor = (morale - 50) / 100;
+    pressure = Math.max(20, Math.min(85, Math.round(pressure + (Math.random() - 0.5) * 14 + (intensity - 5) * 1.1 * staminaFactor)));
+
+    const homeChance = (0.014 + (pressure / 100) * 0.032 + moraleFactor * 0.01) * staminaFactor;
+    const awayChance = (0.014 + ((100 - pressure) / 100) * 0.028) * (1 + (fatigue / 400));
+    const r = Math.random();
+
+    if (r < homeChance) {
+      if (Math.random() < 0.42) {
+        hGoals++; morale = Math.min(99, morale + 6);
+        logEvent("GOL DO RIO NORTE FC! Bola sobra após pressão alta e sai o gol.", "var(--accent)");
+      } else {
+        logEvent("Desvio na área! Quase sai o gol do Rio Norte FC.", "var(--warn)");
+      }
+    } else if (r < homeChance + awayChance) {
+      if (Math.random() < 0.4) {
+        aGoals++; morale = Math.max(25, morale - 6);
+        logEvent("Imponderável: falha de saída e gol do Parque Verde.", "var(--danger)");
+      } else {
+        logEvent("Thiago Rocha lê a jogada e trava o chute no limite.", "var(--accent-2)");
+      }
+    } else if (minute === 45) logEvent("Intervalo.", "var(--muted)");
+    else if (minute === 90) { logEvent("Fim de jogo.", "var(--text)"); clearInterval(timer); timer = null; }
+
+    document.getElementById('clock').textContent = minute + "'";
+    document.getElementById('score').textContent = `${hGoals} x ${aGoals}`;
+    document.getElementById('m-press').textContent = pressure + "%";
+    document.getElementById('m-morale').textContent = morale;
+    document.getElementById('m-fatigue').textContent = Math.round(fatigue) + "%";
+    document.getElementById('morale-badge').textContent = "Moral: " + morale;
+    document.getElementById('fatigue-badge').textContent = "Fadiga: " + Math.round(fatigue) + "%";
+  }
+  document.getElementById('btn-start').onclick = () => { if (!timer && minute < 90) timer = setInterval(stepMatch, Number(document.getElementById('match-speed').value)); };
+  document.getElementById('btn-pause').onclick = () => { clearInterval(timer); timer = null; };
+  document.getElementById('btn-reset').onclick = () => {
+    clearInterval(timer); timer = null; minute = 0; hGoals = 0; aGoals = 0; morale = 74; fatigue = 0; pressure = 50;
+    document.getElementById('clock').textContent = "0'"; document.getElementById('score').textContent = "0 x 0";
+    document.getElementById('match-log').innerHTML = '<div style="color:var(--muted);">Aguardando apito inicial...</div>';
+  };
+  document.getElementById('import-json').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (Array.isArray(data.players)) { players = data.players; renderScout(); document.getElementById('db-status').textContent = `Base importada (${players.length} atletas).`; }
+      } catch { document.getElementById('db-status').textContent = 'JSON inválido.'; }
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('btn-export').onclick = () => {
+    const blob = new Blob([JSON.stringify({ updatedAt: "2026-12-20", players }, null, 2)], { type: "application/json" });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'revolution_base_modelo.json'; a.click();
+  };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>

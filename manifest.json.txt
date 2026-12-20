@@ -1,0 +1,9 @@
+{
+  "name": "Revolution Manager 2027",
+  "short_name": "Revolution",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": []
+}
