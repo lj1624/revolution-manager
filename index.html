@@ -29,6 +29,11 @@
       padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
     }
     nav button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .tour-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.88rem;
+    }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .card h3 { margin: 0 0 10px; font-size: 1rem; color: var(--accent-2); }
@@ -38,17 +43,18 @@
       border-radius: 8px; padding: 8px 10px; font-size: 0.9rem;
     }
     button.action { cursor: pointer; font-weight: 600; }
+    button.action:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     .p-high { background: rgba(16,185,129,0.2); color: #34d399; }
     .p-mid { background: rgba(245,158,11,0.2); color: #fbbf24; }
     .pitch {
-      position: relative; height: 320px; border-radius: 10px; border: 2px solid #14532d;
+      position: relative; height: 300px; border-radius: 10px; border: 2px solid #14532d;
       background: linear-gradient(180deg, #065f46 0%, #047857 50%, #065f46 100%); overflow: hidden;
     }
     .slot {
@@ -73,17 +79,27 @@
   <header>
     <div>
       <div class="brand">Revolution <span>Manager 2027</span></div>
-      <div style="font-size:0.78rem; color:var(--muted);">PWA • Base fictícia • Suporta importação externa (.json)</div>
+      <div style="font-size:0.78rem; color:var(--muted);">PWA • Calendário 2027 • Contador de fadiga NPC</div>
     </div>
     <div class="badges">
-      <span class="badge">Clube: Rio Norte FC</span>
-      <span class="badge" id="morale-badge">Moral: 74</span>
-      <span class="badge" id="fatigue-badge">Fadiga: 0%</span>
+      <span class="badge" id="round-badge">Rodada: 1 / 38</span>
+      <span class="badge" id="club-badge">Clube: Vasco da Gama</span>
+      <span class="badge" id="energy-badge">Energia: 100%</span>
+      <button class="action" id="btn-sound">Som: ON</button>
+      <button class="action" id="btn-tour">Tour</button>
     </div>
   </header>
 
+  <div class="tour-banner" id="tour-banner">
+    <div id="tour-text"><strong>Tour (1/4):</strong> Escolha seu clube e acompanhe o calendário de 2027.</div>
+    <div class="row" style="margin:0;">
+      <button class="action primary" id="tour-next">Próximo</button>
+      <button class="action" id="tour-skip">Pular</button>
+    </div>
+  </div>
+
   <nav>
-    <button class="active" data-tab="dashboard">Temporada 2027</button>
+    <button class="active" data-tab="dashboard">Calendário & Tabela</button>
     <button data-tab="scout">Scout</button>
     <button data-tab="tactics">Plano de Jogo</button>
     <button data-tab="match">Dia de Jogo</button>
@@ -92,24 +108,31 @@
 
   <section id="tab-dashboard" class="grid">
     <div class="card">
-      <h3>Calendário 2027</h3>
-      <ul style="margin:0; padding-left:18px; line-height:1.7; font-size:0.9rem;">
-        <li><strong>Brasileirão Série A:</strong> 20 clubes, 38 rodadas</li>
-        <li><strong>Copa do Brasil:</strong> 1º–12º (2026) nas oitavas; 13º–20º na repescagem</li>
-        <li><strong>Libertadores:</strong> 8 brasileiros + Boca, River, Racing, Peñarol, Olimpia, LDU, Colo-Colo, Atlético Nacional</li>
-        <li><strong>Sul-Americana:</strong> 4 brasileiros + Independiente, Bolívar, Libertad, Universidad de Chile</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Motor Orgânico & Intangíveis</h3>
-      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">
-        Sem tabela fixa de vantagem. O jogo acumula <strong>pressão</strong>, <strong>desgaste físico</strong>,
-        <strong>entrosamento</strong> e <strong>imponderáveis</strong> (desvios, erros forçados e lampejos) a partir dos percentis por posição.
-      </p>
+      <h3>Clube & Histórico 2026</h3>
       <div class="row">
-        <span class="pill p-high">Entrosamento: 81</span>
-        <span class="pill p-mid">Caldeirão: +6%</span>
+        <select id="club-select" style="width:100%;">
+          <option value="Vasco da Gama">Vasco da Gama</option>
+          <option value="Red Bull Bragantino">Red Bull Bragantino</option>
+          <option value="Flamengo">Flamengo</option>
+          <option value="Palmeiras">Palmeiras</option>
+        </select>
       </div>
+      <div id="club-history" style="font-size:0.88rem; color:var(--muted); line-height:1.6;"></div>
+      <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;" />
+      <div style="font-size:0.84rem; line-height:1.6;">
+        <strong>Copa do Brasil:</strong> 1º–8º direto nas oitavas; 9º–12º + 8 Conmebol + 4 rebaixados (Botafogo, Internacional, Remo, Chapecoense) na fase pré-oitavas.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Série A 2027 (Parcial) & Fadiga NPC</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Clube</th><th>J</th><th>PTS</th><th>SG</th></tr></thead>
+          <tbody id="standings-body"></tbody>
+        </table>
+      </div>
+      <div id="npc-fatigue-box" style="margin-top:10px; font-size:0.8rem; color:var(--muted);"></div>
     </div>
   </section>
 
@@ -125,7 +148,7 @@
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Jogador</th><th>Pos</th><th>Clube</th><th>Nota/Pos</th><th>Métrica (p/ 90)</th><th>Valor (TM)</th></tr></thead>
+        <thead><tr><th>Jogador</th><th>Pos</th><th>Idade</th><th>Clube</th><th>Nota/Pos</th><th>Dist.</th><th>Valor</th></tr></thead>
         <tbody id="scout-body"></tbody>
       </table>
     </div>
@@ -133,20 +156,16 @@
 
   <section id="tab-tactics" class="grid hidden">
     <div class="card">
-      <h3>Fluidez & Intenção</h3>
+      <h3>Intensidade & Risco Etário</h3>
       <div class="row">
-        <label style="width:100%; font-size:0.85rem;">Intensidade / Pressão (afeta fadiga)</label>
+        <label style="width:100%; font-size:0.85rem;">Intensidade / Pressão</label>
         <input type="range" id="tac-intensity" min="1" max="10" value="6" style="width:100%;" />
       </div>
       <div class="row">
-        <label style="width:100%; font-size:0.85rem;">Amplitude / Circulação</label>
-        <select id="tac-width" style="width:100%;">
-          <option value="compacto">Bloco compacto (meio curto)</option>
-          <option value="misto" selected>Fluido (alterna corredores)</option>
-          <option value="aberto">Amplitude máxima (laterais altos)</option>
-        </select>
+        <label style="width:100%; font-size:0.85rem;">Idade média do bloco titular (afeta risco com energia baixa)</label>
+        <input type="range" id="tac-age" min="20" max="36" value="28" style="width:100%;" />
+        <span class="badge" id="age-readout">28 anos</span>
       </div>
-      <p style="font-size:0.8rem; color:var(--muted);">Clique nos atletas no campo para alternar a faixa de atuação.</p>
     </div>
     <div class="card">
       <h3>Mapa Livre de Campo</h3>
@@ -155,26 +174,27 @@
   </section>
 
   <section id="tab-match" class="card hidden">
-    <h3>Dia de Jogo — Simulação Orgânica</h3>
+    <h3>Dia de Jogo — VAR (10%) & Calendário</h3>
     <div class="scoreboard">
-      <span>Rio Norte FC</span>
+      <span id="home-name">Vasco da Gama</span>
       <span id="score">0 x 0</span>
-      <span>Parque Verde</span>
+      <span id="away-name">Red Bull Bragantino</span>
     </div>
     <div class="meters">
       <div class="meter">Pressão Casa: <strong id="m-press">50%</strong></div>
-      <div class="meter">Moral: <strong id="m-morale">74</strong></div>
-      <div class="meter">Desgaste: <strong id="m-fatigue">0%</strong></div>
+      <div class="meter">Risco Lesão: <strong id="m-injury">Baixo</strong></div>
+      <div class="meter">Energia: <strong id="m-energy">100%</strong></div>
     </div>
     <div class="row">
       <span class="badge" id="clock">0'</span>
       <button class="action primary" id="btn-start">Iniciar</button>
       <button class="action" id="btn-pause">Pausar</button>
-      <button class="action" id="btn-reset">Reiniciar</button>
+      <button class="action" id="btn-reset">Reiniciar Jogo</button>
+      <button class="action primary" id="btn-advance" disabled>Avançar Rodada</button>
       <select id="match-speed">
         <option value="650">1x</option>
-        <option value="300" selected>2x</option>
-        <option value="110">4x</option>
+        <option value="260" selected>2x</option>
+        <option value="90">4x</option>
       </select>
     </div>
     <div class="log" id="match-log"><div style="color:var(--muted);">Aguardando apito inicial...</div></div>
@@ -182,24 +202,73 @@
 
   <section id="tab-database" class="card hidden">
     <h3>Base Externa (.JSON)</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">Importe arquivos gerados fora do app (ex.: atualização a cada 15 dias) sem alterar o motor.</p>
     <div class="row">
       <input type="file" id="import-json" accept=".json" />
-      <button class="action" id="btn-export">Baixar modelo .json</button>
+      <button class="action" id="btn-export">Baixar esquema .json</button>
     </div>
     <div id="db-status" style="font-size:0.84rem; color:var(--accent);"></div>
   </section>
 </div>
 
 <script>
+  const history2026 = {
+    "Vasco da Gama": "Meio de tabela na Série A 2026; força em bolas paradas.",
+    "Red Bull Bragantino": "Alta distância média por jogo; competitividade em mata-matas.",
+    "Flamengo": "Topo da tabela em 2026; maior teto econômico.",
+    "Palmeiras": "Regularidade defensiva e intensidade física em 2026."
+  };
+
+  const opponents = ["Red Bull Bragantino", "Flamengo", "Palmeiras", "Botafogo", "Atlético Nacional"];
+  let round = 1;
+  const table = {
+    "Vasco da Gama": { p: 0, j: 0, sg: 0 },
+    "Red Bull Bragantino": { p: 0, j: 0, sg: 0 },
+    "Flamengo": { p: 0, j: 0, sg: 0 },
+    "Palmeiras": { p: 0, j: 0, sg: 0 }
+  };
+  const npcFatigue = {
+    "Botafogo": 22, "Internacional": 18, "Remo": 14, "Chapecoense": 16, "Atlético Nacional": 25
+  };
+
   let players = [
-    { name: "Rafael Moura", pos: "GOL", club: "Rio Norte FC", score: 81, metric: "78% defesas | +0.34 xG evit.", value: "R$ 18M" },
-    { name: "Lucas Mendes", pos: "ZAG", club: "Rio Norte FC", score: 84, metric: "71% duelos aéreos | 4.8 cortes", value: "R$ 22M" },
-    { name: "Caio Duarte", pos: "LAT", club: "Rio Norte FC", score: 86, metric: "3.1 desarmes | 2.4 cruz. certos", value: "R$ 14M" },
-    { name: "Thiago Rocha", pos: "VOL", club: "Rio Norte FC", score: 91, metric: "4.6 desarmes | 91% passe", value: "R$ 16M" },
-    { name: "Matheus Dias", pos: "MEI", club: "Parque Verde", score: 89, metric: "3.2 passes-chave | 0.41 xA", value: "R$ 48M" },
-    { name: "Gabriel Teles", pos: "ATA", club: "Rio Norte FC", score: 82, metric: "0.58 xG | 2.9 finalizações", value: "R$ 30M" }
+    { name: "Thiago Rocha", pos: "VOL", age: 29, club: "Vasco da Gama", score: 90, dist: "11.6 km", value: "R$ 16M" },
+    { name: "Caio Duarte", pos: "LAT", age: 22, club: "Red Bull Bragantino", score: 87, dist: "11.9 km", value: "R$ 14M" },
+    { name: "Lucas Mendes", pos: "ZAG", age: 33, club: "Flamengo", score: 86, dist: "10.3 km", value: "R$ 26M" },
+    { name: "Gabriel Teles", pos: "ATA", age: 25, club: "Palmeiras", score: 88, dist: "10.8 km", value: "R$ 38M" }
   ];
+
+  let soundOn = true;
+  function playTone(freq, duration = 0.16, type = 'sine') {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = type; osc.frequency.value = freq; gain.gain.value = 0.08;
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration);
+    } catch {}
+  }
+  document.getElementById('btn-sound').onclick = () => {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = 'Som: ' + (soundOn ? 'ON' : 'OFF');
+  };
+
+  const tourSteps = [
+    { tab: 'dashboard', text: '<strong>Tour (1/4):</strong> Veja o histórico 2026, tabela e fadiga dos clubes NPC.' },
+    { tab: 'scout', text: '<strong>Tour (2/4):</strong> Analise percentis por posição e distância média.' },
+    { tab: 'tactics', text: '<strong>Tour (3/4):</strong> Ajuste intensidade e idade média do bloco.' },
+    { tab: 'match', text: '<strong>Tour (4/4):</strong> Jogue os 90 min e clique em Avançar Rodada.' }
+  ];
+  let tourIdx = 0;
+  function renderTour() {
+    const s = tourSteps[tourIdx];
+    document.getElementById('tour-text').innerHTML = s.text;
+    document.querySelector(`nav button[data-tab="${s.tab}"]`).click();
+  }
+  document.getElementById('tour-next').onclick = () => {
+    if (tourIdx < tourSteps.length - 1) { tourIdx++; renderTour(); } else document.getElementById('tour-banner').classList.add('hidden');
+  };
+  document.getElementById('tour-skip').onclick = () => document.getElementById('tour-banner').classList.add('hidden');
+  document.getElementById('btn-tour').onclick = () => { tourIdx = 0; document.getElementById('tour-banner').classList.remove('hidden'); renderTour(); };
 
   document.querySelectorAll('nav button').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -210,35 +279,54 @@
     });
   });
 
+  const clubSelect = document.getElementById('club-select');
+  function renderStandings() {
+    const body = document.getElementById('standings-body');
+    const rows = Object.entries(table).sort((a, b) => b[1].p - a[1].p || b[1].sg - a[1].sg);
+    body.innerHTML = rows.map(([c, s]) => `<tr><td>${c}</td><td>${s.j}</td><td><strong>${s.p}</strong></td><td>${s.sg}</td></tr>`).join('');
+    document.getElementById('npc-fatigue-box').innerHTML = '<strong>Fadiga NPC (não jogáveis):</strong> ' +
+      Object.entries(npcFatigue).map(([k, v]) => `${k} ${v}%`).join(' • ');
+  }
+  function updateClub() {
+    const c = clubSelect.value;
+    document.getElementById('club-badge').textContent = 'Clube: ' + c;
+    document.getElementById('home-name').textContent = c;
+    const opp = opponents[(round - 1) % opponents.length];
+    document.getElementById('away-name').textContent = opp === c ? 'Flamengo' : opp;
+    document.getElementById('club-history').textContent = history2026[c] || '';
+    document.getElementById('round-badge').textContent = `Rodada: ${round} / 38`;
+    renderStandings();
+  }
+  clubSelect.addEventListener('change', updateClub);
+
+  const ageSlider = document.getElementById('tac-age');
+  ageSlider.addEventListener('input', () => { document.getElementById('age-readout').textContent = ageSlider.value + ' anos'; });
+
   function renderScout() {
     const q = document.getElementById('scout-search').value.toLowerCase();
     const pos = document.getElementById('scout-pos').value;
     const body = document.getElementById('scout-body');
-    body.innerHTML = '';
-    players.filter(p => (!pos || p.pos === pos) && (p.name.toLowerCase().includes(q) || p.club.toLowerCase().includes(q)))
-      .forEach(p => {
-        const cls = p.score >= 85 ? 'p-high' : 'p-mid';
-        body.innerHTML += `<tr><td><strong>${p.name}</strong></td><td>${p.pos}</td><td>${p.club}</td><td><span class="pill ${cls}">${p.score}</span></td><td style="color:var(--muted)">${p.metric}</td><td>${p.value}</td></tr>`;
-      });
+    body.innerHTML = players
+      .filter(p => (!pos || p.pos === pos) && (p.name.toLowerCase().includes(q) || p.club.toLowerCase().includes(q)))
+      .map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.pos}</td><td>${p.age}</td><td>${p.club}</td><td><span class="pill ${p.score >= 87 ? 'p-high' : 'p-mid'}">${p.score}</span></td><td>${p.dist}</td><td>${p.value}</td></tr>`)
+      .join('');
   }
   document.getElementById('scout-search').addEventListener('input', renderScout);
   document.getElementById('scout-pos').addEventListener('change', renderScout);
   renderScout();
 
   const lineup = [
-    { label: "GOL • Rafael", x: 50, y: 88, shift: 0 }, { label: "ZAG • Lucas", x: 35, y: 73, shift: 0 },
-    { label: "ZAG • Vitor", x: 65, y: 73, shift: 0 }, { label: "LAT • Caio", x: 16, y: 65, shift: 0 },
-    { label: "LAT • André", x: 84, y: 65, shift: 0 }, { label: "VOL • Thiago", x: 50, y: 54, shift: 0 },
-    { label: "MEI • Bruno", x: 32, y: 40, shift: 0 }, { label: "MEI • Enzo", x: 68, y: 40, shift: 0 },
-    { label: "ATA • Gabriel", x: 50, y: 20, shift: 0 }
+    { label: "GOL", x: 50, y: 88, shift: 0 }, { label: "ZAG", x: 35, y: 73, shift: 0 },
+    { label: "ZAG", x: 65, y: 73, shift: 0 }, { label: "LAT", x: 16, y: 65, shift: 0 },
+    { label: "LAT", x: 84, y: 65, shift: 0 }, { label: "VOL", x: 50, y: 54, shift: 0 },
+    { label: "MEI", x: 32, y: 40, shift: 0 }, { label: "MEI", x: 68, y: 40, shift: 0 },
+    { label: "ATA", x: 50, y: 20, shift: 0 }
   ];
   function renderPitch() {
     const pitch = document.getElementById('pitch'); pitch.innerHTML = '';
     lineup.forEach(p => {
-      const el = document.createElement('button');
-      el.className = 'slot';
-      el.style.left = p.x + '%';
-      el.style.top = Math.max(12, Math.min(90, p.y - p.shift * 8)) + '%';
+      const el = document.createElement('button'); el.className = 'slot';
+      el.style.left = p.x + '%'; el.style.top = Math.max(12, Math.min(90, p.y - p.shift * 8)) + '%';
       el.textContent = p.label + (p.shift > 0 ? ' ↑' : p.shift < 0 ? ' ↓' : '');
       el.onclick = () => { p.shift = p.shift === 0 ? 1 : p.shift === 1 ? -1 : 0; renderPitch(); };
       pitch.appendChild(el);
@@ -246,59 +334,88 @@
   }
   renderPitch();
 
-  let minute = 0, hGoals = 0, aGoals = 0, morale = 74, fatigue = 0, pressure = 50, timer = null;
+  let minute = 0, hGoals = 0, aGoals = 0, energy = 100, pressure = 50, timer = null, finished = false;
   function logEvent(text, color) {
     const log = document.getElementById('match-log');
     if (minute === 1) log.innerHTML = '';
-    const div = document.createElement('div');
-    div.className = 'log-item';
+    const div = document.createElement('div'); div.className = 'log-item';
     div.innerHTML = `<strong style="color:${color || 'var(--accent-2)'}">${minute}'</strong> ${text}`;
     log.prepend(div);
   }
   function stepMatch() {
     minute++;
+    if (minute === 1) playTone(880, 0.2, 'triangle');
     const intensity = Number(document.getElementById('tac-intensity').value);
-    fatigue = Math.min(100, fatigue + intensity * 0.14);
-    const staminaFactor = 1 - (fatigue / 220);
-    const moraleFactor = (morale - 50) / 100;
-    pressure = Math.max(20, Math.min(85, Math.round(pressure + (Math.random() - 0.5) * 14 + (intensity - 5) * 1.1 * staminaFactor)));
+    const avgAge = Number(ageSlider.value);
+    energy = Math.max(0, energy - intensity * (0.11 + (avgAge - 20) * 0.004));
 
-    const homeChance = (0.014 + (pressure / 100) * 0.032 + moraleFactor * 0.01) * staminaFactor;
-    const awayChance = (0.014 + ((100 - pressure) / 100) * 0.028) * (1 + (fatigue / 400));
-    const r = Math.random();
+    const ageFactor = Math.max(0.4, (avgAge - 18) / 14);
+    const lowEnergyFactor = Math.max(0, (55 - energy) / 55);
+    const injuryProb = lowEnergyFactor * ageFactor * 0.025;
+    document.getElementById('m-injury').textContent = injuryProb > 0.01 ? 'Alto' : injuryProb > 0.003 ? 'Moderado' : 'Baixo';
 
-    if (r < homeChance) {
-      if (Math.random() < 0.42) {
-        hGoals++; morale = Math.min(99, morale + 6);
-        logEvent("GOL DO RIO NORTE FC! Bola sobra após pressão alta e sai o gol.", "var(--accent)");
-      } else {
-        logEvent("Desvio na área! Quase sai o gol do Rio Norte FC.", "var(--warn)");
+    if (Math.random() < injuryProb) {
+      playTone(260, 0.25, 'sawtooth');
+      logEvent(`Cãibra/desconforto muscular (energia ${Math.round(energy)}%, idade média ${avgAge}a).`, 'var(--warn)');
+    }
+
+    pressure = Math.max(20, Math.min(85, Math.round(pressure + (Math.random() - 0.5) * 14 + (intensity - 5) * 0.8)));
+    if (Math.random() < 0.03 * (0.6 + energy / 250)) {
+      if (Math.random() < 0.48) {
+        const varCheck = Math.random() < 0.10;
+        if (varCheck && Math.random() < 0.5) {
+          playTone(320, 0.35, 'sawtooth');
+          logEvent('VAR / Impedimento semiautomático: gol anulado!', 'var(--warn)');
+        } else {
+          hGoals++; playTone(1046, 0.3, 'triangle');
+          logEvent(varCheck ? 'VAR validou! Gol do seu clube.' : 'GOL! Boa construção ofensiva.', 'var(--accent)');
+        }
       }
-    } else if (r < homeChance + awayChance) {
-      if (Math.random() < 0.4) {
-        aGoals++; morale = Math.max(25, morale - 6);
-        logEvent("Imponderável: falha de saída e gol do Parque Verde.", "var(--danger)");
-      } else {
-        logEvent("Thiago Rocha lê a jogada e trava o chute no limite.", "var(--accent-2)");
-      }
-    } else if (minute === 45) logEvent("Intervalo.", "var(--muted)");
-    else if (minute === 90) { logEvent("Fim de jogo.", "var(--text)"); clearInterval(timer); timer = null; }
+    } else if (Math.random() < 0.02) {
+      aGoals++; playTone(440, 0.25, 'sine');
+      logEvent('Gol do adversário.', 'var(--danger)');
+    } else if (minute === 90) {
+      playTone(660, 0.45, 'triangle');
+      logEvent('Fim de jogo! Clique em Avançar Rodada para seguir o calendário.', 'var(--text)');
+      clearInterval(timer); timer = null; finished = true;
+      document.getElementById('btn-advance').disabled = false;
+    }
 
     document.getElementById('clock').textContent = minute + "'";
     document.getElementById('score').textContent = `${hGoals} x ${aGoals}`;
     document.getElementById('m-press').textContent = pressure + "%";
-    document.getElementById('m-morale').textContent = morale;
-    document.getElementById('m-fatigue').textContent = Math.round(fatigue) + "%";
-    document.getElementById('morale-badge').textContent = "Moral: " + morale;
-    document.getElementById('fatigue-badge').textContent = "Fadiga: " + Math.round(fatigue) + "%";
+    document.getElementById('m-energy').textContent = Math.round(energy) + "%";
+    document.getElementById('energy-badge').textContent = "Energia: " + Math.round(energy) + "%";
   }
-  document.getElementById('btn-start').onclick = () => { if (!timer && minute < 90) timer = setInterval(stepMatch, Number(document.getElementById('match-speed').value)); };
+
+  document.getElementById('btn-start').onclick = () => { if (!timer && !finished) timer = setInterval(stepMatch, Number(document.getElementById('match-speed').value)); };
   document.getElementById('btn-pause').onclick = () => { clearInterval(timer); timer = null; };
-  document.getElementById('btn-reset').onclick = () => {
-    clearInterval(timer); timer = null; minute = 0; hGoals = 0; aGoals = 0; morale = 74; fatigue = 0; pressure = 50;
+  function resetMatch() {
+    clearInterval(timer); timer = null; minute = 0; hGoals = 0; aGoals = 0; energy = 100; pressure = 50; finished = false;
+    document.getElementById('btn-advance').disabled = true;
     document.getElementById('clock').textContent = "0'"; document.getElementById('score').textContent = "0 x 0";
+    document.getElementById('m-energy').textContent = "100%"; document.getElementById('energy-badge').textContent = "Energia: 100%";
+    document.getElementById('m-injury').textContent = "Baixo";
     document.getElementById('match-log').innerHTML = '<div style="color:var(--muted);">Aguardando apito inicial...</div>';
+  }
+  document.getElementById('btn-reset').onclick = resetMatch;
+
+  document.getElementById('btn-advance').onclick = () => {
+    const c = clubSelect.value;
+    const row = table[c] || { p: 0, j: 0, sg: 0 };
+    row.j += 1; row.sg += (hGoals - aGoals);
+    row.p += hGoals > aGoals ? 3 : hGoals === aGoals ? 1 : 0;
+    table[c] = row;
+
+    Object.keys(npcFatigue).forEach(k => {
+      npcFatigue[k] = Math.min(100, Math.max(5, Math.round(npcFatigue[k] * 0.75 + 14)));
+    });
+
+    round = Math.min(38, round + 1);
+    updateClub();
+    resetMatch();
   };
+
   document.getElementById('import-json').addEventListener('change', e => {
     const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
@@ -311,9 +428,10 @@
     reader.readAsText(file);
   });
   document.getElementById('btn-export').onclick = () => {
-    const blob = new Blob([JSON.stringify({ updatedAt: "2026-12-20", players }, null, 2)], { type: "application/json" });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'revolution_base_modelo.json'; a.click();
+    const blob = new Blob([JSON.stringify({ updatedAt: "2026-12-20", season: 2027, players }, null, 2)], { type: "application/json" });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'revolution_schema_2027.json'; a.click();
   };
+  updateClub();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
