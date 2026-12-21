@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Revolution Manager 2027 — v2</title>
+  <title>Revolution Manager 2027</title>
   <style>
     :root {
       --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --border: #334155;
@@ -14,6 +14,19 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
+    .splash {
+      position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+      background: radial-gradient(circle at top, #132a2e 0%, var(--bg) 68%);
+      transition: opacity 0.35s ease;
+    }
+    .splash.hide { opacity: 0; pointer-events: none; }
+    .splash-logo { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 900; letter-spacing: -0.5px; }
+    .splash-logo span { color: var(--accent); }
+    .splash-sub { color: var(--muted); max-width: 420px; font-size: 0.95rem; }
+    .splash-bar { width: 220px; height: 5px; border-radius: 999px; background: var(--panel); overflow: hidden; }
+    .splash-bar > i { display: block; height: 100%; width: 100%; background: var(--accent); animation: load 1.3s ease forwards; }
+    @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(0); } }
     .app { max-width: 1200px; margin: 0 auto; padding: 14px; }
     header {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
@@ -46,7 +59,6 @@
     th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
-    .p-high { background: rgba(16,185,129,0.2); color: #34d399; }
     .p-mid { background: rgba(245,158,11,0.2); color: #fbbf24; }
     .scoreboard {
       display: flex; justify-content: space-between; align-items: center; background: var(--panel-2);
@@ -62,10 +74,17 @@
   </style>
 </head>
 <body>
+<div class="splash" id="splash">
+  <div class="splash-logo">Revolution <span>Manager</span></div>
+  <div class="splash-sub">Temporada 2027 • Percentis por posição, contratos, VAR e salvamento contínuo.</div>
+  <div class="splash-bar"><i></i></div>
+  <button class="action primary" id="splash-enter">Entrar no vestiário</button>
+</div>
+
 <div class="app">
   <header>
     <div>
-      <div class="brand">Revolution <span>Manager 2027</span> <span class="badge">v2</span></div>
+      <div class="brand">Revolution <span>Manager 2027</span> <span class="badge">v2.1</span></div>
       <div style="font-size:0.78rem; color:var(--muted);" id="save-status">IndexedDB pronto • Autosave ativo</div>
     </div>
     <div class="badges">
@@ -100,14 +119,13 @@
       <div id="foreign-rule-box" style="margin-top:10px; font-size:0.84rem;"></div>
     </div>
     <div class="card">
-      <h3>Série A 2027 & Fadiga NPC</h3>
+      <h3>Série A 2027 (Parcial)</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Clube</th><th>J</th><th>PTS</th><th>SG</th></tr></thead>
           <tbody id="standings-body"></tbody>
         </table>
       </div>
-      <div id="npc-fatigue-box" style="margin-top:10px; font-size:0.8rem; color:var(--muted);"></div>
     </div>
   </section>
 
@@ -137,7 +155,7 @@
     <div class="row">
       <select id="comp-select">
         <option value="serie_a">Brasileirão Série A (Limite estrangeiros: 9)</option>
-        <option value="conmebol">Conmebol (Inscrição / limite monitorado)</option>
+        <option value="conmebol">Conmebol (Inscrição monitorada)</option>
       </select>
       <span class="badge" id="foreign-count-badge">Estrangeiros no elenco: 0</span>
     </div>
@@ -164,7 +182,7 @@
   <section id="tab-saves" class="card hidden">
     <h3>Salvamento em 2 Camadas (IndexedDB)</h3>
     <p style="font-size:0.86rem; color:var(--muted);">
-      Camada 1 guarda apenas o estado ativo; Camada 2 guarda resumos curtos por rodada (máx. 4 lances) e arquiva temporadas antigas.
+      Camada 1 guarda o estado ativo; Camada 2 guarda resumos curtos por rodada (máx. 4 lances) e arquiva temporadas antigas.
     </p>
     <div class="row">
       <button class="action primary" id="btn-save-slot1">Salvar Slot 1</button>
@@ -187,6 +205,15 @@
 <script>
   const DB_NAME = "revolution_manager_v2_db";
   const DB_VERSION = 1;
+
+  function dismissSplash() {
+    const el = document.getElementById("splash");
+    if (!el || el.classList.contains("hide")) return;
+    el.classList.add("hide");
+    setTimeout(() => el.remove(), 400);
+  }
+  document.getElementById("splash-enter").onclick = dismissSplash;
+  setTimeout(dismissSplash, 1400);
 
   function openSaveDB() {
     return new Promise((resolve, reject) => {
@@ -299,8 +326,6 @@
     document.getElementById("standings-body").innerHTML = rows.map(([c, s]) =>
       `<tr><td>${c}</td><td>${s.j}</td><td><strong>${s.p}</strong></td><td>${s.sg}</td></tr>`
     ).join("");
-    document.getElementById("npc-fatigue-box").innerHTML =
-      "<strong>Fadiga NPC:</strong> " + Object.entries(game.npcFatigue).map(([k, v]) => `${k} ${v}%`).join(" • ");
 
     const foreignCount = players.filter(p => p.club === game.club && p.foreign).length;
     document.getElementById("foreign-count-badge").textContent = `Estrangeiros no elenco: ${foreignCount}`;
@@ -413,7 +438,6 @@
       if (fin.cash < 0) { fin.debt += Math.abs(fin.cash); fin.cash = 0; }
     }
 
-    // Contratos e chegadas de pré-contrato
     players.forEach(p => { if (p.club === game.club && p.months > 0) p.months -= 1; });
     game.pendingTransfers.forEach(t => t.arriveInRounds -= 1);
     game.pendingTransfers.filter(t => t.arriveInRounds <= 0).forEach(t => {
@@ -422,6 +446,7 @@
     });
     game.pendingTransfers = game.pendingTransfers.filter(t => t.arriveInRounds > 0);
 
+    // Carga física interna dos clubes fora do controle direto (sem exibir rótulo técnico)
     Object.keys(game.npcFatigue).forEach(k => {
       game.npcFatigue[k] = Math.min(100, Math.round(game.npcFatigue[k] * 0.75 + 14));
     });
@@ -475,13 +500,21 @@
       const data = await res.json();
       if (Array.isArray(data.players) && data.players.length) {
         players = data.players.map((p, i) => ({
-          id: p.id || "ext_" + i, name: p.name, pos: p.pos || "VOL", secondary: p.secondaryPos || [],
-          nat: p.nationality || "BRA", foreign: Boolean(p.isForeign), club: p.club || game.club,
+          id: p.id || "ext_" + i, name: p.name, pos: p.primaryPos || p.pos || "VOL",
+          secondary: p.secondaryPos || [], nat: p.nationality || "BRA",
+          foreign: Boolean(p.isForeign), club: p.club || game.club,
           salary: p.contract?.monthlySalary || 300000, months: p.contract?.monthsRemaining ?? 12, age: p.age || 26
         }));
       }
+      if (Array.isArray(data.clubs)) {
+        data.clubs.forEach(c => {
+          if (c.finance) finances[c.name] = { ...(finances[c.name] || {}), ...c.finance, history: c.history2026 || finances[c.name]?.history || "" };
+          if (c.playable === false && typeof c.fatigueCounter === "number") game.npcFatigue[c.name] = c.fatigueCounter;
+        });
+      }
       if (data.foreignRules?.cbf_serie_a_max_matchday) game.foreignLimitSerieA = data.foreignRules.cbf_serie_a_max_matchday;
-      document.getElementById("db-status").textContent = `Sincronizado (${data.updatedAt || "base"}) • ${players.length} atletas.`;
+      const stamp = data.updatedAt && !String(data.updatedAt).includes("date ") ? data.updatedAt : "base atual";
+      document.getElementById("db-status").textContent = `Sincronizado (${stamp}) • ${players.length} atletas.`;
       renderAll();
     } catch {
       document.getElementById("db-status").textContent = "Não foi possível ler data/base_2027_latest.json ainda.";
