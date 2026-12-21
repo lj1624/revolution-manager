@@ -1,7 +1,87 @@
 {
-  "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "season": 2027,
-  "note": "Substitua este passo por um script que consulte sua fonte autorizada/API e calcule percentis por posição.",
-  "npcLoadMultiplier": 1.12,
-  "clubs": []
+  "updatedAt": "2026-12-21T00:38:54Z",
+  "foreignRules": {
+    "cbf_serie_a_max_matchday": 9,
+    "conmebol_max_squad": 50
+  },
+  "clubs": [
+    {
+      "id": "vasco",
+      "name": "Vasco da Gama",
+      "tier": "serie_a",
+      "playable": true,
+      "nationality": "BRA",
+      "stadium": "São Januário",
+      "primaryColor": "#111827",
+      "history2026": "Meio de tabela na Série A 2026; força em bolas paradas.",
+      "finance": {
+        "cash": 18000000,
+        "debt": 140000000,
+        "monthlyWageBill": 9500000
+      },
+      "fatigueCounter": 12
+    },
+    {
+      "id": "botafogo",
+      "name": "Botafogo",
+      "tier": "relegated_npc",
+      "playable": false,
+      "nationality": "BRA",
+      "stadium": "Nilton Santos",
+      "primaryColor": "#18181b",
+      "history2026": "Rebaixado em 2026; entra na fase pré-oitavas da Copa do Brasil.",
+      "finance": {
+        "cash": 12000000,
+        "debt": 210000000,
+        "monthlyWageBill": 11000000
+      },
+      "fatigueCounter": 38
+    }
+  ],
+  "players": [
+    {
+      "id": "p_001",
+      "name": "Atleta Exemplo 1",
+      "club": "Vasco da Gama",
+      "nationality": "BRA",
+      "isForeign": false,
+      "age": 29,
+      "primaryPos": "VOL",
+      "secondaryPos": [
+        "ZAG"
+      ],
+      "pos": "VOL",
+      "score": 88,
+      "dist": "11.4 km",
+      "market_value": "R$ 15M",
+      "contract": {
+        "monthlySalary": 420000,
+        "monthsRemaining": 14,
+        "preContractEligible": false
+      }
+    },
+    {
+      "id": "p_002",
+      "name": "Atleta Exemplo 2",
+      "club": "Botafogo",
+      "nationality": "ARG",
+      "isForeign": true,
+      "age": 24,
+      "primaryPos": "MEI",
+      "secondaryPos": [
+        "ATA",
+        "LAT"
+      ],
+      "pos": "MEI",
+      "score": 88,
+      "dist": "11.1 km",
+      "market_value": "R$ 28M",
+      "contract": {
+        "monthlySalary": 650000,
+        "monthsRemaining": 5,
+        "preContractEligible": true
+      }
+    }
+  ]
 }
