@@ -1,7 +1,8 @@
 name: Atualizar Base Quinzenal
+
 on:
   schedule:
-    - cron: "0 6 1,16 * *" # Dias 1 e 16 de cada mês (aprox. a cada 15 dias)
+    - cron: "0 6 1,16 * *" # Dias 1 e 16 às 06:00 UTC (aprox. a cada 15 dias)
   workflow_dispatch:
 
 permissions:
@@ -11,20 +12,18 @@ jobs:
   build-base:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Gerar snapshot JSON da base
-        run: |
-          mkdir -p data
-          cat << 'EOF' > data/base_2027_latest.json
-          {
-            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "season": 2027,
-            "note": "Substitua este passo por um script que consulte sua fonte autorizada/API e calcule percentis por posição.",
-            "npcLoadMultiplier": 1.12,
-            "clubs": []
-          }
-          EOF
-      - name: Publicar no repositório
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gerar base em percentis por posição
+        run: python scripts/build_base.py
+
+      - name: Publicar data/base_2027_latest.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
