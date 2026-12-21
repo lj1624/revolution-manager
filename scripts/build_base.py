@@ -22,17 +22,16 @@ def build_base(input_path="data/raw_players.json", output_path="data/base_2027_l
     raw = json.loads(Path(input_path).read_text(encoding="utf-8"))
     players = raw.get("players", [])
 
-    # Agrupa métricas por posição
     by_pos = {}
     for p in players:
-        pos = p["pos"]
+        pos = p.get("primaryPos") or p.get("pos") or "VOL"
         by_pos.setdefault(pos, {})
         for metric, val in p.get("stats", {}).items():
             by_pos[pos].setdefault(metric, []).append(val)
 
     processed = []
     for p in players:
-        pos = p["pos"]
+        pos = p.get("primaryPos") or p.get("pos") or "VOL"
         weights = WEIGHTS_BY_POS.get(pos, {})
         stats = p.get("stats", {})
 
@@ -44,23 +43,37 @@ def build_base(input_path="data/raw_players.json", output_path="data/base_2027_l
                 weighted_sum += pct * w
                 total_weight += w
 
-        # Escala base ~55–99 para manter o jogo competitivo
         score = round(55 + (weighted_sum / total_weight) * 0.44) if total_weight else 75
+        contract = p.get("contract", {})
+        months_rem = contract.get("monthsRemaining", 12)
 
         processed.append({
+            "id": p.get("id"),
             "name": p["name"],
-            "pos": pos,
-            "age": p.get("age", 26),
             "club": p["club"],
+            "nationality": p.get("nationality", "BRA"),
+            "isForeign": bool(p.get("isForeign", False)),
+            "age": p.get("age", 26),
+            "primaryPos": pos,
+            "secondaryPos": p.get("secondaryPos", []),
+            "pos": pos,
             "score": min(99, max(50, score)),
             "dist": f'{p.get("avg_km", 10.5):.1f} km',
-            "value": p.get("market_value", "R$ 10M"),
+            "market_value": p.get("market_value", "R$ 10M"),
+            "contract": {
+                "monthlySalary": contract.get("monthlySalary", 300000),
+                "monthsRemaining": months_rem,
+                "preContractEligible": bool(contract.get("preContractEligible", months_rem <= 6)),
+            },
         })
 
     output = {
-        "updatedAt": datetime.now(timezone.utc).isoformat(),
         "season": raw.get("season", 2027),
-        "npcFatigueDecay": 0.25,
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "foreignRules": raw.get("foreignRules", {
+            "cbf_serie_a_max_matchday": 9,
+            "conmebol_max_squad": 50,
+        }),
         "clubs": raw.get("clubs", []),
         "players": processed,
     }
