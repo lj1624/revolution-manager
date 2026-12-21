@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Revolution Manager 2027</title>
+  <title>Revolution Manager 2027 — v2</title>
   <style>
     :root {
       --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --border: #334155;
@@ -14,7 +14,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .app { max-width: 1180px; margin: 0 auto; padding: 14px; }
+    .app { max-width: 1200px; margin: 0 auto; padding: 14px; }
     header {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
@@ -29,11 +29,6 @@
       padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
     }
     nav button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
-    .tour-banner {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45);
-      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.88rem;
-    }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .card h3 { margin: 0 0 10px; font-size: 1rem; color: var(--accent-2); }
@@ -47,20 +42,12 @@
     button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     .p-high { background: rgba(16,185,129,0.2); color: #34d399; }
     .p-mid { background: rgba(245,158,11,0.2); color: #fbbf24; }
-    .pitch {
-      position: relative; height: 300px; border-radius: 10px; border: 2px solid #14532d;
-      background: linear-gradient(180deg, #065f46 0%, #047857 50%, #065f46 100%); overflow: hidden;
-    }
-    .slot {
-      position: absolute; transform: translate(-50%, -50%); background: #0f172a; border: 2px solid #f8fafc;
-      color: #f8fafc; border-radius: 999px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
-    }
     .scoreboard {
       display: flex; justify-content: space-between; align-items: center; background: var(--panel-2);
       border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; font-weight: 800;
@@ -78,37 +65,29 @@
 <div class="app">
   <header>
     <div>
-      <div class="brand">Revolution <span>Manager 2027</span></div>
-      <div style="font-size:0.78rem; color:var(--muted);">PWA • Calendário 2027 • Contador de fadiga NPC</div>
+      <div class="brand">Revolution <span>Manager 2027</span> <span class="badge">v2</span></div>
+      <div style="font-size:0.78rem; color:var(--muted);" id="save-status">IndexedDB pronto • Autosave ativo</div>
     </div>
     <div class="badges">
-      <span class="badge" id="round-badge">Rodada: 1 / 38</span>
+      <span class="badge" id="round-badge">Temp 2027 • Rodada 1/38</span>
       <span class="badge" id="club-badge">Clube: Vasco da Gama</span>
-      <span class="badge" id="energy-badge">Energia: 100%</span>
+      <span class="badge" id="cash-badge">Caixa: R$ 18.0M</span>
+      <span class="badge" id="debt-badge">Dívida: R$ 140.0M</span>
       <button class="action" id="btn-sound">Som: ON</button>
-      <button class="action" id="btn-tour">Tour</button>
     </div>
   </header>
 
-  <div class="tour-banner" id="tour-banner">
-    <div id="tour-text"><strong>Tour (1/4):</strong> Escolha seu clube e acompanhe o calendário de 2027.</div>
-    <div class="row" style="margin:0;">
-      <button class="action primary" id="tour-next">Próximo</button>
-      <button class="action" id="tour-skip">Pular</button>
-    </div>
-  </div>
-
   <nav>
-    <button class="active" data-tab="dashboard">Calendário & Tabela</button>
-    <button data-tab="scout">Scout</button>
-    <button data-tab="tactics">Plano de Jogo</button>
+    <button class="active" data-tab="dashboard">Calendário & Finanças</button>
+    <button data-tab="scout">Elenco & Contratos</button>
     <button data-tab="match">Dia de Jogo</button>
+    <button data-tab="saves">Saves (2 Camadas)</button>
     <button data-tab="database">Base (.JSON)</button>
   </nav>
 
   <section id="tab-dashboard" class="grid">
     <div class="card">
-      <h3>Clube & Histórico 2026</h3>
+      <h3>Clube, Histórico 2026 & Regulamento</h3>
       <div class="row">
         <select id="club-select" style="width:100%;">
           <option value="Vasco da Gama">Vasco da Gama</option>
@@ -118,14 +97,10 @@
         </select>
       </div>
       <div id="club-history" style="font-size:0.88rem; color:var(--muted); line-height:1.6;"></div>
-      <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;" />
-      <div style="font-size:0.84rem; line-height:1.6;">
-        <strong>Copa do Brasil:</strong> 1º–8º direto nas oitavas; 9º–12º + 8 Conmebol + 4 rebaixados (Botafogo, Internacional, Remo, Chapecoense) na fase pré-oitavas.
-      </div>
+      <div id="foreign-rule-box" style="margin-top:10px; font-size:0.84rem;"></div>
     </div>
-
     <div class="card">
-      <h3>Série A 2027 (Parcial) & Fadiga NPC</h3>
+      <h3>Série A 2027 & Fadiga NPC</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Clube</th><th>J</th><th>PTS</th><th>SG</th></tr></thead>
@@ -137,51 +112,42 @@
   </section>
 
   <section id="tab-scout" class="card hidden">
-    <h3>Scout por Posição</h3>
+    <h3>Elenco, Improviso & Pré-Contratos</h3>
     <div class="row">
-      <input type="text" id="scout-search" placeholder="Buscar jogador ou clube..." style="flex:1; min-width:180px;" />
-      <select id="scout-pos">
-        <option value="">Todas</option>
-        <option value="GOL">GOL</option><option value="ZAG">ZAG</option><option value="LAT">LAT</option>
-        <option value="VOL">VOL</option><option value="MEI">MEI</option><option value="ATA">ATA</option>
+      <input type="text" id="scout-search" placeholder="Buscar atleta ou clube..." style="flex:1; min-width:180px;" />
+      <select id="foreign-filter">
+        <option value="all">Todos</option>
+        <option value="foreign">Estrangeiros</option>
+        <option value="pre">Pré-contrato (&le; 6 meses)</option>
       </select>
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Jogador</th><th>Pos</th><th>Idade</th><th>Clube</th><th>Nota/Pos</th><th>Dist.</th><th>Valor</th></tr></thead>
+        <thead>
+          <tr><th>Jogador</th><th>Pos</th><th>Improviso</th><th>Nac</th><th>Salário/mês</th><th>Restante</th><th>Ação</th></tr>
+        </thead>
         <tbody id="scout-body"></tbody>
       </table>
     </div>
-  </section>
-
-  <section id="tab-tactics" class="grid hidden">
-    <div class="card">
-      <h3>Intensidade & Risco Etário</h3>
-      <div class="row">
-        <label style="width:100%; font-size:0.85rem;">Intensidade / Pressão</label>
-        <input type="range" id="tac-intensity" min="1" max="10" value="6" style="width:100%;" />
-      </div>
-      <div class="row">
-        <label style="width:100%; font-size:0.85rem;">Idade média do bloco titular (afeta risco com energia baixa)</label>
-        <input type="range" id="tac-age" min="20" max="36" value="28" style="width:100%;" />
-        <span class="badge" id="age-readout">28 anos</span>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Mapa Livre de Campo</h3>
-      <div class="pitch" id="pitch"></div>
-    </div>
+    <div id="pending-transfers-box" style="margin-top:10px; font-size:0.84rem; color:var(--accent-2);"></div>
   </section>
 
   <section id="tab-match" class="card hidden">
-    <h3>Dia de Jogo — VAR (10%) & Calendário</h3>
+    <h3>Dia de Jogo</h3>
+    <div class="row">
+      <select id="comp-select">
+        <option value="serie_a">Brasileirão Série A (Limite estrangeiros: 9)</option>
+        <option value="conmebol">Conmebol (Inscrição / limite monitorado)</option>
+      </select>
+      <span class="badge" id="foreign-count-badge">Estrangeiros no elenco: 0</span>
+    </div>
     <div class="scoreboard">
       <span id="home-name">Vasco da Gama</span>
       <span id="score">0 x 0</span>
       <span id="away-name">Red Bull Bragantino</span>
     </div>
     <div class="meters">
-      <div class="meter">Pressão Casa: <strong id="m-press">50%</strong></div>
+      <div class="meter">Pressão: <strong id="m-press">50%</strong></div>
       <div class="meter">Risco Lesão: <strong id="m-injury">Baixo</strong></div>
       <div class="meter">Energia: <strong id="m-energy">100%</strong></div>
     </div>
@@ -189,250 +155,358 @@
       <span class="badge" id="clock">0'</span>
       <button class="action primary" id="btn-start">Iniciar</button>
       <button class="action" id="btn-pause">Pausar</button>
-      <button class="action" id="btn-reset">Reiniciar Jogo</button>
-      <button class="action primary" id="btn-advance" disabled>Avançar Rodada</button>
-      <select id="match-speed">
-        <option value="650">1x</option>
-        <option value="260" selected>2x</option>
-        <option value="90">4x</option>
-      </select>
+      <button class="action" id="btn-reset">Reiniciar</button>
+      <button class="action primary" id="btn-advance" disabled>Avançar Rodada (Autosave)</button>
     </div>
     <div class="log" id="match-log"><div style="color:var(--muted);">Aguardando apito inicial...</div></div>
+  </section>
+
+  <section id="tab-saves" class="card hidden">
+    <h3>Salvamento em 2 Camadas (IndexedDB)</h3>
+    <p style="font-size:0.86rem; color:var(--muted);">
+      Camada 1 guarda apenas o estado ativo; Camada 2 guarda resumos curtos por rodada (máx. 4 lances) e arquiva temporadas antigas.
+    </p>
+    <div class="row">
+      <button class="action primary" id="btn-save-slot1">Salvar Slot 1</button>
+      <button class="action" id="btn-load-slot1">Carregar Slot 1</button>
+      <button class="action" id="btn-close-season">Encerrar Temporada (Arquivar)</button>
+    </div>
+    <div id="summaries-box" style="font-size:0.84rem; line-height:1.6;"></div>
   </section>
 
   <section id="tab-database" class="card hidden">
     <h3>Base Externa (.JSON)</h3>
     <div class="row">
+      <button class="action primary" id="btn-fetch-repo">Sincronizar data/base_2027_latest.json</button>
       <input type="file" id="import-json" accept=".json" />
-      <button class="action" id="btn-export">Baixar esquema .json</button>
     </div>
     <div id="db-status" style="font-size:0.84rem; color:var(--accent);"></div>
   </section>
 </div>
 
 <script>
-  const history2026 = {
-    "Vasco da Gama": "Meio de tabela na Série A 2026; força em bolas paradas.",
-    "Red Bull Bragantino": "Alta distância média por jogo; competitividade em mata-matas.",
-    "Flamengo": "Topo da tabela em 2026; maior teto econômico.",
-    "Palmeiras": "Regularidade defensiva e intensidade física em 2026."
+  const DB_NAME = "revolution_manager_v2_db";
+  const DB_VERSION = 1;
+
+  function openSaveDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("saves")) db.createObjectStore("saves", { keyPath: "slot" });
+        if (!db.objectStoreNames.contains("round_summaries")) {
+          const st = db.createObjectStore("round_summaries", { keyPath: "id" });
+          st.createIndex("by_season", "season", { unique: false });
+        }
+        if (!db.objectStoreNames.contains("season_archives")) db.createObjectStore("season_archives", { keyPath: "season" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function putStore(storeName, value) {
+    const db = await openSaveDB();
+    const tx = db.transaction(storeName, "readwrite");
+    tx.objectStore(storeName).put(value);
+    return new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  }
+
+  async function getStore(storeName, key) {
+    const db = await openSaveDB();
+    const tx = db.transaction(storeName, "readonly");
+    const req = tx.objectStore(storeName).get(key);
+    return new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
+  }
+
+  async function listSummaries() {
+    const db = await openSaveDB();
+    const tx = db.transaction("round_summaries", "readonly");
+    const req = tx.objectStore("round_summaries").getAll();
+    return new Promise((res, rej) => { req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error); });
+  }
+
+  const finances = {
+    "Vasco da Gama": { cash: 18e6, debt: 140e6, history: "Meio de tabela em 2026; foco em bolas paradas." },
+    "Red Bull Bragantino": { cash: 26e6, debt: 45e6, history: "Alta intensidade física em 2026." },
+    "Flamengo": { cash: 85e6, debt: 110e6, history: "Topo da tabela em 2026; maior folha." },
+    "Palmeiras": { cash: 74e6, debt: 90e6, history: "Regularidade defensiva em 2026." }
   };
 
-  const opponents = ["Red Bull Bragantino", "Flamengo", "Palmeiras", "Botafogo", "Atlético Nacional"];
-  let round = 1;
-  const table = {
-    "Vasco da Gama": { p: 0, j: 0, sg: 0 },
-    "Red Bull Bragantino": { p: 0, j: 0, sg: 0 },
-    "Flamengo": { p: 0, j: 0, sg: 0 },
-    "Palmeiras": { p: 0, j: 0, sg: 0 }
-  };
-  const npcFatigue = {
-    "Botafogo": 22, "Internacional": 18, "Remo": 14, "Chapecoense": 16, "Atlético Nacional": 25
+  let game = {
+    season: 2027,
+    round: 1,
+    club: "Vasco da Gama",
+    foreignLimitSerieA: 9,
+    pendingTransfers: [],
+    table: {
+      "Vasco da Gama": { p: 0, j: 0, sg: 0 },
+      "Red Bull Bragantino": { p: 0, j: 0, sg: 0 },
+      "Flamengo": { p: 0, j: 0, sg: 0 },
+      "Palmeiras": { p: 0, j: 0, sg: 0 }
+    },
+    npcFatigue: { Botafogo: 22, Internacional: 18, Remo: 14, Chapecoense: 16 }
   };
 
   let players = [
-    { name: "Thiago Rocha", pos: "VOL", age: 29, club: "Vasco da Gama", score: 90, dist: "11.6 km", value: "R$ 16M" },
-    { name: "Caio Duarte", pos: "LAT", age: 22, club: "Red Bull Bragantino", score: 87, dist: "11.9 km", value: "R$ 14M" },
-    { name: "Lucas Mendes", pos: "ZAG", age: 33, club: "Flamengo", score: 86, dist: "10.3 km", value: "R$ 26M" },
-    { name: "Gabriel Teles", pos: "ATA", age: 25, club: "Palmeiras", score: 88, dist: "10.8 km", value: "R$ 38M" }
+    { id: "p1", name: "Atleta Exemplo 1", pos: "VOL", secondary: ["ZAG"], nat: "BRA", foreign: false, club: "Vasco da Gama", salary: 420000, months: 14, age: 29 },
+    { id: "p2", name: "Atleta Exemplo 2", pos: "MEI", secondary: ["ATA", "LAT"], nat: "ARG", foreign: true, club: "Botafogo", salary: 650000, months: 5, age: 24 },
+    { id: "p3", name: "Diego Herrera", pos: "ATA", secondary: ["MEI"], nat: "URU", foreign: true, club: "Palmeiras", salary: 780000, months: 4, age: 27 }
   ];
 
   let soundOn = true;
-  function playTone(freq, duration = 0.16, type = 'sine') {
+  function tone(freq, dur = 0.16, type = "sine") {
     if (!soundOn) return;
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.type = type; osc.frequency.value = freq; gain.gain.value = 0.08;
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration);
+      const osc = ctx.createOscillator(); const g = ctx.createGain();
+      osc.type = type; osc.frequency.value = freq; g.gain.value = 0.08;
+      osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur);
     } catch {}
   }
-  document.getElementById('btn-sound').onclick = () => {
+  document.getElementById("btn-sound").onclick = () => {
     soundOn = !soundOn;
-    document.getElementById('btn-sound').textContent = 'Som: ' + (soundOn ? 'ON' : 'OFF');
+    document.getElementById("btn-sound").textContent = "Som: " + (soundOn ? "ON" : "OFF");
   };
 
-  const tourSteps = [
-    { tab: 'dashboard', text: '<strong>Tour (1/4):</strong> Veja o histórico 2026, tabela e fadiga dos clubes NPC.' },
-    { tab: 'scout', text: '<strong>Tour (2/4):</strong> Analise percentis por posição e distância média.' },
-    { tab: 'tactics', text: '<strong>Tour (3/4):</strong> Ajuste intensidade e idade média do bloco.' },
-    { tab: 'match', text: '<strong>Tour (4/4):</strong> Jogue os 90 min e clique em Avançar Rodada.' }
-  ];
-  let tourIdx = 0;
-  function renderTour() {
-    const s = tourSteps[tourIdx];
-    document.getElementById('tour-text').innerHTML = s.text;
-    document.querySelector(`nav button[data-tab="${s.tab}"]`).click();
-  }
-  document.getElementById('tour-next').onclick = () => {
-    if (tourIdx < tourSteps.length - 1) { tourIdx++; renderTour(); } else document.getElementById('tour-banner').classList.add('hidden');
-  };
-  document.getElementById('tour-skip').onclick = () => document.getElementById('tour-banner').classList.add('hidden');
-  document.getElementById('btn-tour').onclick = () => { tourIdx = 0; document.getElementById('tour-banner').classList.remove('hidden'); renderTour(); };
-
-  document.querySelectorAll('nav button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
-      document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+      if (btn.dataset.tab === "saves") refreshSummariesUI();
     });
   });
 
-  const clubSelect = document.getElementById('club-select');
-  function renderStandings() {
-    const body = document.getElementById('standings-body');
-    const rows = Object.entries(table).sort((a, b) => b[1].p - a[1].p || b[1].sg - a[1].sg);
-    body.innerHTML = rows.map(([c, s]) => `<tr><td>${c}</td><td>${s.j}</td><td><strong>${s.p}</strong></td><td>${s.sg}</td></tr>`).join('');
-    document.getElementById('npc-fatigue-box').innerHTML = '<strong>Fadiga NPC (não jogáveis):</strong> ' +
-      Object.entries(npcFatigue).map(([k, v]) => `${k} ${v}%`).join(' • ');
-  }
-  function updateClub() {
-    const c = clubSelect.value;
-    document.getElementById('club-badge').textContent = 'Clube: ' + c;
-    document.getElementById('home-name').textContent = c;
-    const opp = opponents[(round - 1) % opponents.length];
-    document.getElementById('away-name').textContent = opp === c ? 'Flamengo' : opp;
-    document.getElementById('club-history').textContent = history2026[c] || '';
-    document.getElementById('round-badge').textContent = `Rodada: ${round} / 38`;
-    renderStandings();
-  }
-  clubSelect.addEventListener('change', updateClub);
+  const clubSelect = document.getElementById("club-select");
+  function fmtM(v) { return "R$ " + (v / 1e6).toFixed(1) + "M"; }
 
-  const ageSlider = document.getElementById('tac-age');
-  ageSlider.addEventListener('input', () => { document.getElementById('age-readout').textContent = ageSlider.value + ' anos'; });
+  function renderAll() {
+    const fin = finances[game.club] || { cash: 10e6, debt: 50e6, history: "" };
+    document.getElementById("round-badge").textContent = `Temp ${game.season} • Rodada ${game.round}/38`;
+    document.getElementById("club-badge").textContent = "Clube: " + game.club;
+    document.getElementById("cash-badge").textContent = "Caixa: " + fmtM(fin.cash);
+    document.getElementById("debt-badge").textContent = "Dívida: " + fmtM(fin.debt);
+    document.getElementById("club-history").textContent = fin.history;
+    document.getElementById("foreign-rule-box").innerHTML =
+      `<strong>Limite de estrangeiros:</strong> até ${game.foreignLimitSerieA} relacionados/partida na CBF (Série A).`;
+    document.getElementById("home-name").textContent = game.club;
+    const opps = ["Red Bull Bragantino", "Flamengo", "Palmeiras"].filter(c => c !== game.club);
+    document.getElementById("away-name").textContent = opps[(game.round - 1) % opps.length];
+
+    const rows = Object.entries(game.table).sort((a, b) => b[1].p - a[1].p || b[1].sg - a[1].sg);
+    document.getElementById("standings-body").innerHTML = rows.map(([c, s]) =>
+      `<tr><td>${c}</td><td>${s.j}</td><td><strong>${s.p}</strong></td><td>${s.sg}</td></tr>`
+    ).join("");
+    document.getElementById("npc-fatigue-box").innerHTML =
+      "<strong>Fadiga NPC:</strong> " + Object.entries(game.npcFatigue).map(([k, v]) => `${k} ${v}%`).join(" • ");
+
+    const foreignCount = players.filter(p => p.club === game.club && p.foreign).length;
+    document.getElementById("foreign-count-badge").textContent = `Estrangeiros no elenco: ${foreignCount}`;
+    renderScout();
+  }
 
   function renderScout() {
-    const q = document.getElementById('scout-search').value.toLowerCase();
-    const pos = document.getElementById('scout-pos').value;
-    const body = document.getElementById('scout-body');
-    body.innerHTML = players
-      .filter(p => (!pos || p.pos === pos) && (p.name.toLowerCase().includes(q) || p.club.toLowerCase().includes(q)))
-      .map(p => `<tr><td><strong>${p.name}</strong></td><td>${p.pos}</td><td>${p.age}</td><td>${p.club}</td><td><span class="pill ${p.score >= 87 ? 'p-high' : 'p-mid'}">${p.score}</span></td><td>${p.dist}</td><td>${p.value}</td></tr>`)
-      .join('');
-  }
-  document.getElementById('scout-search').addEventListener('input', renderScout);
-  document.getElementById('scout-pos').addEventListener('change', renderScout);
-  renderScout();
-
-  const lineup = [
-    { label: "GOL", x: 50, y: 88, shift: 0 }, { label: "ZAG", x: 35, y: 73, shift: 0 },
-    { label: "ZAG", x: 65, y: 73, shift: 0 }, { label: "LAT", x: 16, y: 65, shift: 0 },
-    { label: "LAT", x: 84, y: 65, shift: 0 }, { label: "VOL", x: 50, y: 54, shift: 0 },
-    { label: "MEI", x: 32, y: 40, shift: 0 }, { label: "MEI", x: 68, y: 40, shift: 0 },
-    { label: "ATA", x: 50, y: 20, shift: 0 }
-  ];
-  function renderPitch() {
-    const pitch = document.getElementById('pitch'); pitch.innerHTML = '';
-    lineup.forEach(p => {
-      const el = document.createElement('button'); el.className = 'slot';
-      el.style.left = p.x + '%'; el.style.top = Math.max(12, Math.min(90, p.y - p.shift * 8)) + '%';
-      el.textContent = p.label + (p.shift > 0 ? ' ↑' : p.shift < 0 ? ' ↓' : '');
-      el.onclick = () => { p.shift = p.shift === 0 ? 1 : p.shift === 1 ? -1 : 0; renderPitch(); };
-      pitch.appendChild(el);
+    const q = document.getElementById("scout-search").value.toLowerCase();
+    const filter = document.getElementById("foreign-filter").value;
+    const body = document.getElementById("scout-body");
+    const list = players.filter(p => {
+      const matchQ = p.name.toLowerCase().includes(q) || p.club.toLowerCase().includes(q);
+      if (!matchQ) return false;
+      if (filter === "foreign") return p.foreign;
+      if (filter === "pre") return p.months <= 6;
+      return true;
     });
+    body.innerHTML = list.map(p => {
+      const canPre = p.months <= 6 && p.club !== game.club;
+      const btn = canPre
+        ? `<button class="action primary" onclick="signPreContract('${p.id}')">Pré-contrato</button>`
+        : `<span class="pill p-mid">${p.club === game.club ? "No elenco" : "Janela"}</span>`;
+      return `<tr><td><strong>${p.name}</strong></td><td>${p.pos}</td><td>${(p.secondary || []).join(", ") || "-"}</td><td>${p.nat}</td><td>R$ ${(p.salary/1000).toFixed(0)}k</td><td>${p.months}m</td><td>${btn}</td></tr>`;
+    }).join("");
+    document.getElementById("pending-transfers-box").innerHTML = game.pendingTransfers.length
+      ? "<strong>Chegadas agendadas (próxima janela):</strong> " + game.pendingTransfers.map(t => `${t.name} (em ${t.arriveInRounds} rodadas)`).join(", ")
+      : "";
   }
-  renderPitch();
 
-  let minute = 0, hGoals = 0, aGoals = 0, energy = 100, pressure = 50, timer = null, finished = false;
+  window.signPreContract = function(id) {
+    const p = players.find(x => x.id === id);
+    if (!p || game.pendingTransfers.some(t => t.id === id)) return;
+    game.pendingTransfers.push({ id: p.id, name: p.name, arriveInRounds: 6 });
+    renderScout();
+    putStore("saves", { slot: "autosave", updatedAt: Date.now(), state: { game, players, finances } });
+  };
+
+  clubSelect.addEventListener("change", () => { game.club = clubSelect.value; renderAll(); });
+  document.getElementById("scout-search").addEventListener("input", renderScout);
+  document.getElementById("foreign-filter").addEventListener("change", renderScout);
+
+  let minute = 0, hGoals = 0, aGoals = 0, energy = 100, pressure = 50, timer = null, finished = false, keyEvents = [], varCount = 0;
   function logEvent(text, color) {
-    const log = document.getElementById('match-log');
-    if (minute === 1) log.innerHTML = '';
-    const div = document.createElement('div'); div.className = 'log-item';
+    const log = document.getElementById("match-log");
+    if (minute === 1) log.innerHTML = "";
+    const div = document.createElement("div"); div.className = "log-item";
     div.innerHTML = `<strong style="color:${color || 'var(--accent-2)'}">${minute}'</strong> ${text}`;
     log.prepend(div);
+    if (keyEvents.length < 4) keyEvents.push(`${minute}' ${text}`);
   }
+
   function stepMatch() {
     minute++;
-    if (minute === 1) playTone(880, 0.2, 'triangle');
-    const intensity = Number(document.getElementById('tac-intensity').value);
-    const avgAge = Number(ageSlider.value);
-    energy = Math.max(0, energy - intensity * (0.11 + (avgAge - 20) * 0.004));
+    if (minute === 1) tone(880, 0.2, "triangle");
+    energy = Math.max(0, energy - 0.72);
+    pressure = Math.max(20, Math.min(85, Math.round(pressure + (Math.random() - 0.5) * 14)));
+    document.getElementById("m-injury").textContent = energy < 35 ? "Alto" : energy < 55 ? "Moderado" : "Baixo";
 
-    const ageFactor = Math.max(0.4, (avgAge - 18) / 14);
-    const lowEnergyFactor = Math.max(0, (55 - energy) / 55);
-    const injuryProb = lowEnergyFactor * ageFactor * 0.025;
-    document.getElementById('m-injury').textContent = injuryProb > 0.01 ? 'Alto' : injuryProb > 0.003 ? 'Moderado' : 'Baixo';
-
-    if (Math.random() < injuryProb) {
-      playTone(260, 0.25, 'sawtooth');
-      logEvent(`Cãibra/desconforto muscular (energia ${Math.round(energy)}%, idade média ${avgAge}a).`, 'var(--warn)');
-    }
-
-    pressure = Math.max(20, Math.min(85, Math.round(pressure + (Math.random() - 0.5) * 14 + (intensity - 5) * 0.8)));
-    if (Math.random() < 0.03 * (0.6 + energy / 250)) {
-      if (Math.random() < 0.48) {
-        const varCheck = Math.random() < 0.10;
-        if (varCheck && Math.random() < 0.5) {
-          playTone(320, 0.35, 'sawtooth');
-          logEvent('VAR / Impedimento semiautomático: gol anulado!', 'var(--warn)');
-        } else {
-          hGoals++; playTone(1046, 0.3, 'triangle');
-          logEvent(varCheck ? 'VAR validou! Gol do seu clube.' : 'GOL! Boa construção ofensiva.', 'var(--accent)');
-        }
+    if (Math.random() < 0.03) {
+      if (Math.random() < 0.10) {
+        varCount++; tone(320, 0.35, "sawtooth");
+        logEvent("VAR revisou e anulou gol por impedimento.", "var(--warn)");
+      } else {
+        hGoals++; tone(1046, 0.3, "triangle");
+        logEvent("GOL do seu clube!", "var(--accent)");
       }
     } else if (Math.random() < 0.02) {
-      aGoals++; playTone(440, 0.25, 'sine');
-      logEvent('Gol do adversário.', 'var(--danger)');
+      aGoals++; tone(440, 0.25, "sine");
+      logEvent("Gol adversário.", "var(--danger)");
     } else if (minute === 90) {
-      playTone(660, 0.45, 'triangle');
-      logEvent('Fim de jogo! Clique em Avançar Rodada para seguir o calendário.', 'var(--text)');
+      tone(660, 0.45, "triangle");
+      logEvent("Fim de jogo! Clique em Avançar Rodada.", "var(--text)");
       clearInterval(timer); timer = null; finished = true;
-      document.getElementById('btn-advance').disabled = false;
+      document.getElementById("btn-advance").disabled = false;
     }
-
-    document.getElementById('clock').textContent = minute + "'";
-    document.getElementById('score').textContent = `${hGoals} x ${aGoals}`;
-    document.getElementById('m-press').textContent = pressure + "%";
-    document.getElementById('m-energy').textContent = Math.round(energy) + "%";
-    document.getElementById('energy-badge').textContent = "Energia: " + Math.round(energy) + "%";
+    document.getElementById("clock").textContent = minute + "'";
+    document.getElementById("score").textContent = `${hGoals} x ${aGoals}`;
+    document.getElementById("m-press").textContent = pressure + "%";
+    document.getElementById("m-energy").textContent = Math.round(energy) + "%";
   }
 
-  document.getElementById('btn-start').onclick = () => { if (!timer && !finished) timer = setInterval(stepMatch, Number(document.getElementById('match-speed').value)); };
-  document.getElementById('btn-pause').onclick = () => { clearInterval(timer); timer = null; };
+  document.getElementById("btn-start").onclick = () => {
+    const comp = document.getElementById("comp-select").value;
+    const foreignCount = players.filter(p => p.club === game.club && p.foreign).length;
+    if (comp === "serie_a" && foreignCount > game.foreignLimitSerieA) {
+      alert(`Limite da CBF excedido (${foreignCount}/${game.foreignLimitSerieA} estrangeiros).`);
+      return;
+    }
+    if (!timer && !finished) timer = setInterval(stepMatch, 220);
+  };
+  document.getElementById("btn-pause").onclick = () => { clearInterval(timer); timer = null; };
   function resetMatch() {
-    clearInterval(timer); timer = null; minute = 0; hGoals = 0; aGoals = 0; energy = 100; pressure = 50; finished = false;
-    document.getElementById('btn-advance').disabled = true;
-    document.getElementById('clock').textContent = "0'"; document.getElementById('score').textContent = "0 x 0";
-    document.getElementById('m-energy').textContent = "100%"; document.getElementById('energy-badge').textContent = "Energia: 100%";
-    document.getElementById('m-injury').textContent = "Baixo";
-    document.getElementById('match-log').innerHTML = '<div style="color:var(--muted);">Aguardando apito inicial...</div>';
+    clearInterval(timer); timer = null; minute = 0; hGoals = 0; aGoals = 0; energy = 100; pressure = 50; finished = false; keyEvents = []; varCount = 0;
+    document.getElementById("btn-advance").disabled = true;
+    document.getElementById("clock").textContent = "0'"; document.getElementById("score").textContent = "0 x 0";
+    document.getElementById("m-energy").textContent = "100%"; document.getElementById("m-injury").textContent = "Baixo";
+    document.getElementById("match-log").innerHTML = '<div style="color:var(--muted);">Aguardando apito inicial...</div>';
   }
-  document.getElementById('btn-reset').onclick = resetMatch;
+  document.getElementById("btn-reset").onclick = resetMatch;
 
-  document.getElementById('btn-advance').onclick = () => {
-    const c = clubSelect.value;
-    const row = table[c] || { p: 0, j: 0, sg: 0 };
+  document.getElementById("btn-advance").onclick = async () => {
+    const row = game.table[game.club] || { p: 0, j: 0, sg: 0 };
     row.j += 1; row.sg += (hGoals - aGoals);
     row.p += hGoals > aGoals ? 3 : hGoals === aGoals ? 1 : 0;
-    table[c] = row;
+    game.table[game.club] = row;
 
-    Object.keys(npcFatigue).forEach(k => {
-      npcFatigue[k] = Math.min(100, Math.max(5, Math.round(npcFatigue[k] * 0.75 + 14)));
+    const fin = finances[game.club];
+    if (fin) {
+      fin.cash += (hGoals > aGoals ? 1.8e6 : 0.7e6) - 1.2e6;
+      if (fin.cash < 0) { fin.debt += Math.abs(fin.cash); fin.cash = 0; }
+    }
+
+    // Contratos e chegadas de pré-contrato
+    players.forEach(p => { if (p.club === game.club && p.months > 0) p.months -= 1; });
+    game.pendingTransfers.forEach(t => t.arriveInRounds -= 1);
+    game.pendingTransfers.filter(t => t.arriveInRounds <= 0).forEach(t => {
+      const p = players.find(x => x.id === t.id);
+      if (p) p.club = game.club;
+    });
+    game.pendingTransfers = game.pendingTransfers.filter(t => t.arriveInRounds > 0);
+
+    Object.keys(game.npcFatigue).forEach(k => {
+      game.npcFatigue[k] = Math.min(100, Math.round(game.npcFatigue[k] * 0.75 + 14));
     });
 
-    round = Math.min(38, round + 1);
-    updateClub();
+    await putStore("round_summaries", {
+      id: `${game.season}_R${game.round}`,
+      season: game.season,
+      round: game.round,
+      score: `${game.club} ${hGoals}x${aGoals} ${document.getElementById("away-name").textContent}`,
+      varCount,
+      keyEvents
+    });
+
+    game.round = Math.min(38, game.round + 1);
+    await putStore("saves", { slot: "autosave", updatedAt: Date.now(), state: { game, players, finances } });
+    document.getElementById("save-status").textContent = `Autosave OK • Rodada ${game.round}/38`;
+    renderAll();
     resetMatch();
   };
 
-  document.getElementById('import-json').addEventListener('change', e => {
-    const file = e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
+  document.getElementById("btn-save-slot1").onclick = async () => {
+    await putStore("saves", { slot: "slot_1", updatedAt: Date.now(), state: { game, players, finances } });
+    document.getElementById("save-status").textContent = "Slot 1 salvo no IndexedDB.";
+  };
+  document.getElementById("btn-load-slot1").onclick = async () => {
+    const rec = await getStore("saves", "slot_1");
+    if (!rec) return alert("Slot 1 vazio.");
+    game = rec.state.game; players = rec.state.players;
+    renderAll();
+    document.getElementById("save-status").textContent = "Slot 1 carregado.";
+  };
+  document.getElementById("btn-close-season").onclick = async () => {
+    await putStore("season_archives", { season: game.season, closedAt: Date.now(), table: game.table });
+    game.season += 1; game.round = 1;
+    Object.keys(game.table).forEach(k => game.table[k] = { p: 0, j: 0, sg: 0 });
+    await putStore("saves", { slot: "autosave", updatedAt: Date.now(), state: { game, players, finances } });
+    renderAll();
+    refreshSummariesUI();
+  };
+
+  async function refreshSummariesUI() {
+    const all = await listSummaries();
+    document.getElementById("summaries-box").innerHTML = all.length
+      ? "<strong>Resumos salvos (Camada 2):</strong><br>" + all.slice(-8).reverse().map(s => `• Temp ${s.season} R${s.round}: ${s.score} (VAR: ${s.varCount})`).join("<br>")
+      : "Nenhum resumo gravado ainda.";
+  }
+
+  document.getElementById("btn-fetch-repo").onclick = async () => {
+    try {
+      const res = await fetch("./data/base_2027_latest.json", { cache: "no-store" });
+      const data = await res.json();
+      if (Array.isArray(data.players) && data.players.length) {
+        players = data.players.map((p, i) => ({
+          id: p.id || "ext_" + i, name: p.name, pos: p.pos || "VOL", secondary: p.secondaryPos || [],
+          nat: p.nationality || "BRA", foreign: Boolean(p.isForeign), club: p.club || game.club,
+          salary: p.contract?.monthlySalary || 300000, months: p.contract?.monthsRemaining ?? 12, age: p.age || 26
+        }));
+      }
+      if (data.foreignRules?.cbf_serie_a_max_matchday) game.foreignLimitSerieA = data.foreignRules.cbf_serie_a_max_matchday;
+      document.getElementById("db-status").textContent = `Sincronizado (${data.updatedAt || "base"}) • ${players.length} atletas.`;
+      renderAll();
+    } catch {
+      document.getElementById("db-status").textContent = "Não foi possível ler data/base_2027_latest.json ainda.";
+    }
+  };
+
+  document.getElementById("import-json").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
       try {
         const data = JSON.parse(ev.target.result);
-        if (Array.isArray(data.players)) { players = data.players; renderScout(); document.getElementById('db-status').textContent = `Base importada (${players.length} atletas).`; }
-      } catch { document.getElementById('db-status').textContent = 'JSON inválido.'; }
+        if (Array.isArray(data.players)) { players = data.players; renderAll(); document.getElementById("db-status").textContent = "JSON importado."; }
+      } catch { document.getElementById("db-status").textContent = "JSON inválido."; }
     };
-    reader.readAsText(file);
+    r.readAsText(f);
   });
-  document.getElementById('btn-export').onclick = () => {
-    const blob = new Blob([JSON.stringify({ updatedAt: "2026-12-20", season: 2027, players }, null, 2)], { type: "application/json" });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'revolution_schema_2027.json'; a.click();
-  };
-  updateClub();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+  (async function init() {
+    const auto = await getStore("saves", "autosave");
+    if (auto?.state?.game) { game = auto.state.game; players = auto.state.players || players; }
+    clubSelect.value = game.club;
+    renderAll();
+  })();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 </script>
 </body>
 </html>
