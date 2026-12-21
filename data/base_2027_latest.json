@@ -1,0 +1,7 @@
+{
+  "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "season": 2027,
+  "note": "Substitua este passo por um script que consulte sua fonte autorizada/API e calcule percentis por posição.",
+  "npcLoadMultiplier": 1.12,
+  "clubs": []
+}
